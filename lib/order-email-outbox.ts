@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { adminDb } from "@/lib/commerce";
-import { adminOrderEmail, orderDeliveredEmail, orderDispatchedEmail, orderRequestEmail, paymentConfirmedEmail, type EmailDesign, type EmailOrder } from "@/lib/email-templates";
+import { adminOrderEmail, orderDeliveredEmail, orderDispatchedEmail, paymentConfirmedEmail, type EmailDesign, type EmailOrder } from "@/lib/email-templates";
 import { sendSesMail, sesMailConfigured } from "@/lib/ses-mailer";
 
 type OrderRow = {
@@ -74,21 +74,6 @@ async function dispatchOrderOutbox(db: SupabaseClient, orderId: string) {
   }
 }
 
-export async function queueOrderRequestEmails(orderId: string) {
-  const db = adminDb();
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
-  const alertAddress = process.env.ORDER_NOTIFICATION_EMAIL;
-  if (!siteUrl || !alertAddress) throw new Error("Order email recipients or site URL are not configured");
-  const row = await loadOrder(db, orderId);
-  if (!row.customer_email || row.status !== "awaiting_payment") return;
-  const order = orderEmailData(row, siteUrl);
-  await Promise.all([
-    enqueue(db, orderId, "order-request", row.customer_email, orderRequestEmail(order, siteUrl)),
-    enqueue(db, orderId, "order-request-alert", alertAddress, adminOrderEmail(order, "awaiting payment", row.customer_email, siteUrl)),
-  ]);
-  await dispatchOrderOutbox(db, orderId);
-}
-
 export async function queuePaymentConfirmedEmails(orderId: string) {
   const db = adminDb();
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
@@ -99,7 +84,7 @@ export async function queuePaymentConfirmedEmails(orderId: string) {
   const order = orderEmailData(row, siteUrl);
   await Promise.all([
     enqueue(db, orderId, "payment-confirmed", row.customer_email, paymentConfirmedEmail(order, siteUrl)),
-    enqueue(db, orderId, "payment-confirmed-alert", alertAddress, adminOrderEmail(order, "paid", row.customer_email, siteUrl)),
+    enqueue(db, orderId, "payment-confirmed-alert", alertAddress, adminOrderEmail(order, row.customer_email, siteUrl)),
   ]);
   await dispatchOrderOutbox(db, orderId);
 }

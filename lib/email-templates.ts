@@ -48,12 +48,6 @@ function orderLines(order: EmailOrder): { html: string; text: string } {
   };
 }
 
-export function orderRequestEmail(order: EmailOrder, siteUrl: string): EmailDesign {
-  const lines = orderLines(order);
-  const intro = "We have saved your order request. No payment has been taken yet. We will confirm any outstanding shipping charge and payment details before fulfilment.";
-  return { subject: `We received your IGNYTE order request · ${order.reference}`, html: layout("ORDER REQUEST RECEIVED", "Thanks for your order request.", paragraph(intro) + lines.html + (order.viewUrl ? button("VIEW ORDER", order.viewUrl) : "") + paragraph("Need help? Reply to this email with your order number."), siteUrl), text: `${intro}\n\n${lines.text}${order.viewUrl ? `\nView order: ${order.viewUrl}` : ""}\n\nQuestions? support@ignyteactive.com` };
-}
-
 export function paymentConfirmedEmail(order: EmailOrder, siteUrl: string): EmailDesign {
   if (order.totalCents === null || order.shippingCents === null) throw new Error("A paid order must have a confirmed total");
   const lines = orderLines(order);
@@ -62,12 +56,12 @@ export function paymentConfirmedEmail(order: EmailOrder, siteUrl: string): Email
   return { subject: `Your IGNYTE payment is confirmed · ${order.reference}`, html: layout("PAYMENT CONFIRMED", "You're all set.", paragraph(intro) + lines.html + (order.viewUrl ? button("VIEW ORDER", order.viewUrl) : "") + `<p style="margin:24px 0 0;line-height:1.6">Need to return an item? <a href="${verifiedUrl(returnsUrl)}">Submit a return request</a>. Eligible full-price change-of-mind items must arrive within 30 days; sale merchandise is final sale. Your Australian Consumer Law rights remain unaffected.</p>`, siteUrl), text: `${intro}\n\n${lines.text}${order.viewUrl ? `\nView order: ${order.viewUrl}` : ""}\n\nReturns: ${returnsUrl}\nEligible full-price change-of-mind items must arrive within 30 days. Sale merchandise is final sale; Australian Consumer Law rights remain unaffected.\n\nQuestions? support@ignyteactive.com` };
 }
 
-export function adminOrderEmail(order: EmailOrder, status: "awaiting payment" | "paid", customerEmail: string, siteUrl: string): EmailDesign {
+export function adminOrderEmail(order: EmailOrder, customerEmail: string, siteUrl: string): EmailDesign {
   const lines = orderLines(order);
-  const intro = `A customer order is ${status}. Customer: ${customerEmail}.`;
+  const intro = `A customer order is paid. Customer: ${customerEmail}.`;
   return {
-    subject: `New IGNYTE order · ${order.reference} · ${status.toUpperCase()}`,
-    html: layout("TEAM ORDER ALERT", `Order ${status}.`, paragraph(intro) + lines.html + button("OPEN ORDER MANAGER", `${siteUrl}/admin/orders/`), siteUrl),
+    subject: `New IGNYTE order · ${order.reference} · PAID`,
+    html: layout("TEAM ORDER ALERT", "Order paid.", paragraph(intro) + lines.html + button("OPEN ORDER MANAGER", `${siteUrl}/admin/orders/`), siteUrl),
     text: `${intro}\n\n${lines.text}\n\nManage orders: ${siteUrl}/admin/orders/`,
   };
 }
