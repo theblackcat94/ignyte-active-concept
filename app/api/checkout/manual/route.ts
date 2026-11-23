@@ -5,6 +5,8 @@ import { adminDb, verifiedUser } from "@/lib/commerce";
 import { qualifiesForFreeShipping } from "@/lib/shipping-policy";
 import { queueOrderRequestEmails } from "@/lib/order-email-outbox";
 import { eligibleForJoinFireCode, isJoinFireCode } from "@/lib/join-fire-offer";
+import { ewayConfigured } from "@/lib/eway";
+import { paymentSiteMatchesEnvironment, selectedPaymentEnvironment, selectedPaymentProvider } from "@/lib/payment-provider";
 
 export const runtime = "nodejs";
 
@@ -91,8 +93,17 @@ export async function POST(request: Request) {
     if (totalError) { console.error("Could not save order total", totalError.message); shippingCents = null; }
   }
   await db.from("site_events").insert({ event_name: "order_requested", page_path: "/checkout/" });
-  try { await queueOrderRequestEmails(orderId); }
-  catch (emailError) { console.error("Could not queue order request emails", emailError instanceof Error ? emailError.message : "Unknown error"); }
+  // A working card checkout immediately moves this request to Stripe or Eway.
+  // Email the customer and team only after the gateway confirms payment.
+  const provider = selectedPaymentProvider();
+  const cardPaymentAvailable = shippingCents !== null &&
+    paymentSiteMatchesEnvironment(selectedPaymentEnvironment()) &&
+    (provider === "stripe" ? Boolean(process.env.STRIPE_SECRET_KEY) :
+      provider === "eway" && ewayConfigured());
+  if (!cardPaymentAvailable) {
+    try { await queueOrderRequestEmails(orderId); }
+    catch (emailError) { console.error("Could not queue order request emails", emailError instanceof Error ? emailError.message : "Unknown error"); }
+  }
   const response = NextResponse.json({ orderId, orderReference: orderReference ?? orderId, status: "awaiting_payment", guest: !user, shippingCents,
     amountDueCents: shippingCents === null || !order ? null : order.subtotal_cents - order.discount_cents + shippingCents });
   if (guestToken) response.cookies.set(`ignyte_guest_order_${orderId.replaceAll("-", "")}`, guestToken, {
