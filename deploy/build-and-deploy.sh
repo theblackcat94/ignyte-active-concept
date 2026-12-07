@@ -52,7 +52,7 @@ if [[ -f "$build_env_file" ]]; then
     name="${line%%=*}"
     value="${line#*=}"
     case "$name" in
-      NEXT_PUBLIC_SUPABASE_URL|NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY|NEXT_PUBLIC_SITE_URL|NEXT_PUBLIC_GOOGLE_MAPS_API_KEY)
+      NEXT_PUBLIC_SUPABASE_URL|NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY|NEXT_PUBLIC_SITE_URL|NEXT_PUBLIC_GOOGLE_MAPS_API_KEY|NEXT_PUBLIC_FIRST_FIT_PROMISE_ENABLED)
         export "$name=$value" ;;
       SUPABASE_SECRET_KEY)
         [[ -n "$value" ]] && has_secret_key=true ;;
@@ -65,7 +65,7 @@ if [[ -f "$build_env_file" ]]; then
         [[ "$value" == sk_live_* || "$value" == rk_live_* ]] && has_live_stripe_key=true ;;
       STRIPE_WEBHOOK_SECRET)
         [[ "$value" == whsec_* ]] && has_stripe_webhook_secret=true ;;
-      GUEST_ORDER_LIMIT_DISABLED|MINTSOFT_WEBHOOK_SECRET)
+      GUEST_ORDER_LIMIT_DISABLED|MINTSOFT_WEBHOOK_SECRET|FIRST_FIT_REQUESTS_ENABLED)
         # Server-only commerce settings are copied to the target env file, never exported to the build.
         ;;
       SES_AWS_ACCESS_KEY_ID|SES_AWS_SECRET_ACCESS_KEY|SES_AWS_SESSION_TOKEN|SES_AWS_REGION|SES_FROM_EMAIL|ORDER_NOTIFICATION_EMAIL)
