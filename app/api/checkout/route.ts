@@ -42,7 +42,6 @@ export async function POST(request: Request) {
       customer_email: user.email,
       client_reference_id: orderId,
       metadata: { order_id: orderId },
-      allowed_payment_method_types: ["card"],
       line_items: items.map(item => ({
         quantity: item.quantity,
         price_data: {

@@ -17,7 +17,7 @@ function StripeSuccessContent() {
   useEffect(() => {
     if (!sessionId) return;
     void fetch(`/api/stripe/session?session_id=${encodeURIComponent(sessionId)}`, { cache: "no-store" })
-      .then(async response => { const data = await response.json(); if (!response.ok) throw new Error(data.error); setResult(data); if (data.paymentStatus === "paid") clearBag(); })
+      .then(async response => { const data = await response.json(); if (!response.ok) throw new Error(data.error); setResult(data); if (data.paymentStatus === "paid") { sessionStorage.removeItem("ignyte_checkout_request"); clearBag(); } })
       .catch(() => setFailed(true));
   }, [sessionId, clearBag]);
 

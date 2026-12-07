@@ -20,7 +20,9 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
   }
-  if (event.type !== "checkout.session.completed" && event.type !== "checkout.session.expired") {
+  if (event.type !== "checkout.session.completed" && event.type !== "checkout.session.expired" &&
+      event.type !== "checkout.session.async_payment_succeeded" &&
+      event.type !== "checkout.session.async_payment_failed") {
     return NextResponse.json({ received: true });
   }
   const session = event.data.object as Stripe.Checkout.Session;
@@ -40,7 +42,12 @@ export async function POST(request: Request) {
     // reserved stock. Acknowledge this already handled sandbox order.
     return NextResponse.json({ received: true });
   }
-  if (event.type === "checkout.session.completed") {
+  if (event.type === "checkout.session.completed" && session.payment_status !== "paid") {
+    // Redirect methods can finish Checkout before their payment settles.
+    // Keep the order awaiting payment until async_payment_succeeded arrives.
+    return NextResponse.json({ received: true });
+  }
+  if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
     // Older open sessions collected shipping in Stripe; new sessions use the
     // Australian delivery address validated and saved by our checkout.
     const shippingDetails = session.collected_information?.shipping_details;

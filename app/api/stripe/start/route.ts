@@ -38,9 +38,13 @@ export async function POST(request: NextRequest) {
   }
 
   const expectedTotal = order.subtotal_cents - order.discount_cents + (order.shipping_cents ?? -1);
-  const shippingDetails = order.shipping_details as { name?: string; phone?: string; address?: { country?: string }; test_order?: boolean } | null;
+  const shippingDetails = order.shipping_details as { name?: string; phone?: string; address?: {
+    line1?: string; line2?: string; city?: string; state?: string; postal_code?: string; country?: string;
+  }; test_order?: boolean } | null;
   if (order.status !== "awaiting_payment" || order.currency !== "aud" || !order.customer_email ||
       !shippingDetails?.name || shippingDetails.address?.country !== "AU" ||
+      !shippingDetails.address.line1 || !shippingDetails.address.city || !shippingDetails.address.state ||
+      !/^\d{4}$/.test(shippingDetails.address.postal_code ?? "") ||
       !Number.isSafeInteger(order.shipping_cents) || order.shipping_cents < 0 ||
       !Number.isSafeInteger(order.total_cents) || order.total_cents !== expectedTotal || expectedTotal <= 0) {
     return NextResponse.json({ error: "This order needs a confirmed Australian delivery total before payment." }, { status: 409 });
@@ -86,10 +90,18 @@ export async function POST(request: NextRequest) {
     }
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
+      // Stripe selects eligible Dashboard-enabled methods, including Afterpay.
+      // Keep the verified delivery address with the PaymentIntent without asking for it again.
       customer_email: order.customer_email,
       client_reference_id: order.id,
       metadata: { order_id: order.id, payment_environment: environment },
-      payment_intent_data: { metadata: { order_id: order.id, payment_environment: environment } },
+      payment_intent_data: {
+        metadata: { order_id: order.id, payment_environment: environment },
+        shipping: { name: shippingDetails.name, phone: shippingDetails.phone,
+          address: { line1: shippingDetails.address.line1, line2: shippingDetails.address.line2,
+            city: shippingDetails.address.city, state: shippingDetails.address.state,
+            postal_code: shippingDetails.address.postal_code, country: "AU" } },
+      },
       line_items: items.map(item => ({
         quantity: item.quantity,
         price_data: { currency: "aud", unit_amount: item.unit_price_cents,

@@ -44,6 +44,14 @@ export default function CheckoutPage() {
   }, []);
 
   useEffect(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem("ignyte_checkout_request") || "null");
+      if (saved && typeof saved.id === "string" && typeof saved.fingerprint === "string" &&
+          /^[0-9a-f-]{36}$/i.test(saved.id)) request.current = saved;
+    } catch { sessionStorage.removeItem("ignyte_checkout_request"); }
+  }, []);
+
+  useEffect(() => {
     const view = orderId ? "confirmation" : step;
     if (previousView.current !== null && previousView.current !== view) window.scrollTo(0, 0);
     previousView.current = view;
@@ -107,7 +115,11 @@ export default function CheckoutPage() {
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     if (busy || !valid) return;
-    if (step === "delivery") { setStep("payment"); return; }
+    if (!payment?.available || quotedShipping === null) {
+      setError("Payment options are temporarily unavailable. Please try again shortly; no order has been placed.");
+      return;
+    }
+    setStep("payment");
     setBusy(true);
     setError("");
     let savedOrderId = "";
@@ -115,7 +127,10 @@ export default function CheckoutPage() {
       const { data: { session } } = await browserDb().auth.getSession();
       const items = lines.map(item => ({ variantId: item.variant!.id, quantity: item.quantity }));
       const fingerprint = JSON.stringify({ items, shipping, email, couponCode: appliedCoupon?.code });
-      if (request.current?.fingerprint !== fingerprint) request.current = { id: crypto.randomUUID(), fingerprint };
+      if (request.current?.fingerprint !== fingerprint) {
+        request.current = { id: crypto.randomUUID(), fingerprint };
+        sessionStorage.setItem("ignyte_checkout_request", JSON.stringify(request.current));
+      }
       const headers: Record<string, string> = { "Content-Type": "application/json" };
       if (session?.access_token) headers.Authorization = `Bearer ${session.access_token}`;
       const response = await fetch("/api/checkout/manual", {
@@ -126,6 +141,7 @@ export default function CheckoutPage() {
       const result = await response.json();
       if (!response.ok || !result.orderId) throw new Error(result.error || "Your order could not be placed.");
       savedOrderId = result.orderId;
+      if (result.amountDueCents === null) throw new Error("Delivery could not be confirmed. Please contact support before retrying payment.");
       if (newsletterOptIn) {
         try {
           const signup = await fetch("/api/newsletter", { method: "POST", headers, body: JSON.stringify({ email, consent: true, website: "", source: "checkout", checkoutOrderId: result.orderId, consentWordingVersion: "checkout-journey-v1-2026-11-12" }) });
@@ -168,7 +184,10 @@ export default function CheckoutPage() {
       setAmountDueCents(result.amountDueCents ?? null);
       clearBag();
     } catch (cause) {
-      if (!savedOrderId) request.current = null;
+      if (!savedOrderId) {
+        request.current = null;
+        sessionStorage.removeItem("ignyte_checkout_request");
+      }
       setError(`${cause instanceof Error ? cause.message : "Your order could not be placed."}${savedOrderId ? ` Order ${savedOrderId} was saved; retrying will use the same order.` : ""}`);
     } finally { setBusy(false); }
   }
@@ -201,10 +220,11 @@ export default function CheckoutPage() {
           <label>COUNTRY<input readOnly value="Australia" /></label>
         </div>
         <p className="checkout-email">{signedIn ? "Your order will also appear in your account." : "Your guest order link will appear after checkout."}</p>
-        <button className="button button-orange" disabled={!valid}>CONTINUE TO PAYMENT ↗</button></> : <><h2>Review &amp; payment</h2><p>Deliver to {shipping.name}, {shipping.line1}, {shipping.city} {shipping.state} {shipping.postal_code}.</p><button type="button" className="checkout-edit" onClick={() => setStep("delivery")}>EDIT DELIVERY ADDRESS ↗</button><div className="checkout-payment-notice"><span className="eyebrow">SECURE PAYMENT</span>{ewayMode === "sandbox" && quotedShipping !== null ? <><h3>Test payment with {payment?.provider === "stripe" ? "Stripe" : "eWAY"}</h3><p>You’ll continue to secure {payment?.provider === "stripe" ? "Stripe Checkout" : "eWAY checkout"}. This is a sandbox test; no real charge will be made.</p><span className="checkout-payment-provider">SECURED BY {payment?.provider.toUpperCase()} <span aria-hidden="true">↗</span></span></> : ewayMode === "production" && quotedShipping !== null ? <><h3>Pay securely with {payment?.provider === "stripe" ? "Stripe" : "eWAY"}</h3><p>You’ll continue to secure {payment?.provider === "stripe" ? "Stripe Checkout" : "eWAY checkout"}.</p><span className="checkout-payment-provider">SECURED BY {payment?.provider.toUpperCase()} <span aria-hidden="true">↗</span></span></> : <><h3>Card payments coming soon</h3><p>The merchant connection is being prepared. Do not enter card details on this site. Save your order below and the team will confirm delivery and payment before fulfilment.</p></>}</div>
-        <p className="checkout-email">{quotedShipping === null ? "Delivery cost will be confirmed before payment." : payment?.available ? `Delivery is ${money(quotedShipping / 100)} and included in the total due.` : `Estimated delivery is ${money(quotedShipping / 100)}; the team will confirm the final amount before payment.`} <Link href="/returns">Review shipping and returns ↗</Link></p>
         {error && <p className="checkout-error" role="alert">{error}</p>}
-        <button className="button button-orange" disabled={!valid || busy || payment === null}>{busy ? "OPENING SECURE PAYMENT…" : payment === null ? "CHECKING PAYMENT OPTIONS…" : payment.available && quotedShipping !== null ? "PAY SECURELY ↗" : "SAVE ORDER FOR PAYMENT ↗"}</button></>}
+        {!payment?.available && <p className="checkout-error" role="status">{payment === null ? "Checking payment options…" : "Secure payment is temporarily unavailable. No order will be placed."}</p>}
+        <button className="button button-orange" disabled={!valid || busy || !payment?.available || quotedShipping === null}>{quotedShipping === null ? "CALCULATING DELIVERY…" : "CONTINUE TO PAYMENT OPTIONS ↗"}</button></> : <><h2>Opening payment options</h2><p>Deliver to {shipping.name}, {shipping.line1}, {shipping.city} {shipping.state} {shipping.postal_code}.</p><p>{busy ? "Please wait while we open secure payment." : "Payment could not be opened. You can retry with the same order."}</p>
+        {error && <p className="checkout-error" role="alert">{error}</p>}
+        {!busy && <><button type="button" className="checkout-edit" onClick={() => { setError(""); setStep("delivery"); }}>EDIT DELIVERY ADDRESS ↗</button><button className="button button-orange" disabled={!valid || !payment?.available || quotedShipping === null}>TRY PAYMENT AGAIN ↗</button></>}</>}
       </form><aside className="checkout-summary"><h2>YOUR ORDER</h2>
         {lines.map(item => <div className="checkout-item" key={`${item.slug}-${item.size}`}>
           {item.product && <img src={item.product.image} alt={item.product.name} />}
@@ -219,7 +239,7 @@ export default function CheckoutPage() {
         <div className="checkout-total"><span>SHIPPING</span><strong>{quotedShipping === null ? "To be quoted" : money(quotedShipping / 100)}</strong></div>
         {quotedShipping !== null && <div className="checkout-total checkout-grand"><span>{ewayMode !== "none" && ewayMode !== null ? "TOTAL DUE" : "ESTIMATED TOTAL"}</span><strong>{money((subtotalCents - (appliedCoupon?.discountCents ?? 0) + quotedShipping) / 100)}</strong></div>}
         <PurchaseReassurance returnsOnly />
-        <p>Prices are in AUD and include GST. {quotedShipping === null ? "Delivery rates for your state are pending; the team will quote shipping before payment." : ewayMode !== "none" && ewayMode !== null ? payment?.provider === "stripe" ? "The total due includes delivery; Stripe will confirm your card payment." : "The total due includes delivery; eWAY will confirm your card payment." : "Delivery is estimated from your state and order value; the team confirms the final amount before payment."}</p>
+        <p>Prices are in AUD and include GST. {quotedShipping === null ? "Delivery rates for your state are pending; payment will open after the total is confirmed." : ewayMode !== "none" && ewayMode !== null ? payment?.provider === "stripe" ? "The total due includes delivery; Stripe will show the eligible payment methods." : "The total due includes delivery; eWAY will confirm your payment." : "Secure payment is temporarily unavailable."}</p>
       </aside></div>}
   </div>;
 }
