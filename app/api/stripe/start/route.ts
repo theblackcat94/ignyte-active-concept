@@ -90,7 +90,9 @@ export async function POST(request: NextRequest) {
     }
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
-      // Stripe selects eligible Dashboard-enabled methods, including Afterpay.
+      // Keep the methods already offered by Stripe and include Afterpay for eligible AU orders.
+      // Stripe still filters this list for the customer and transaction.
+      allowed_payment_method_types: ["card", "afterpay_clearpay", "klarna", "link", "zip"],
       // Keep the verified delivery address with the PaymentIntent without asking for it again.
       customer_email: order.customer_email,
       client_reference_id: order.id,
