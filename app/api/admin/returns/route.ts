@@ -4,7 +4,7 @@ import { adminDb, verifiedStaff } from "@/lib/commerce";
 import { returnStatuses, type ReturnItem } from "@/lib/returns";
 import { returnApprovalEmail, returnInstructionsEmail, returnRefundEmail, type ReturnMailRecord } from "@/lib/return-emails";
 import { queueReturnEmail, returnMailEnabled } from "@/lib/return-outbox";
-import { firstFitApprovedEmail, firstFitDispatchedEmail, firstFitReceivedEmail } from "@/lib/first-fit-emails";
+import { firstFitApprovedEmail, firstFitDispatchedEmail, firstFitMailRecord, firstFitReceivedEmail, type FirstFitExchangeItem } from "@/lib/first-fit-emails";
 import { firstFitRequestsEnabled } from "@/lib/first-fit-promise";
 
 export const runtime = "nodejs";
@@ -27,12 +27,12 @@ export async function GET(request: Request) {
     const preview = settings ? returnInstructionsEmail(record as ReturnMailRecord, settings) : null;
     const { data: emails } = await db.from("return_email_outbox").select("event_key,recipient,sent_at,attempt_count,last_error,created_at").eq("return_id", id).order("created_at");
     const { data: exchange } = record.request_type === "first_fit" ? await db.from("first_fit_exchanges").select("*").eq("return_id", id).maybeSingle() : { data: null };
-    const item = (record.items as ReturnItem[])[0];
-    const firstFitMail = exchange && item ? { customer_name: record.customer_name, reference: record.reference, product_name: item.product_name, current_size: item.size, requested_size: exchange.requested_size } : null;
+    const firstFitMail = exchange ? firstFitMailRecord(record.customer_name, record.reference,
+      record.items as ReturnItem[], exchange.items as FirstFitExchangeItem[]) : null;
     const first_fit_email_previews = firstFitMail ? {
       received: firstFitReceivedEmail(firstFitMail),
       approved: firstFitApprovedEmail(firstFitMail, "Approved packaging and postage instructions will be supplied after fulfilment approval."),
-      dispatched: firstFitDispatchedEmail(firstFitMail, "https://dev.ignyteactive.com/"),
+      dispatched: firstFitDispatchedEmail(firstFitMail, process.env.NEXT_PUBLIC_SITE_URL || "https://dev.ignyteactive.com/"),
     } : null;
     return NextResponse.json({ record, events: events ?? [], photos, order, settings, instructions_preview: record.request_type === "first_fit" ? null : preview, exchange, first_fit_email_previews, emails: emails ?? [], mail_enabled: returnMailEnabled(), first_fit_management_enabled: firstFitRequestsEnabled }, { headers: { "Cache-Control": "private, no-store" } });
   }

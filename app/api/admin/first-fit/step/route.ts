@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { adminDb, verifiedStaff } from "@/lib/commerce";
 import { firstFitRequestsEnabled, fitGuaranteeError } from "@/lib/first-fit-promise";
-import { firstFitApprovedEmail, firstFitDispatchedEmail } from "@/lib/first-fit-emails";
+import { firstFitApprovedEmail, firstFitDispatchedEmail, firstFitMailRecord, type FirstFitExchangeItem } from "@/lib/first-fit-emails";
 import { queueReturnEmail } from "@/lib/return-outbox";
 import type { ReturnItem } from "@/lib/returns";
 
@@ -27,14 +27,15 @@ export async function POST(request: Request) {
   if (!settings?.first_fit_enabled) return NextResponse.json({ error: "The programme is disabled." }, { status: 409, headers: noStore });
   const { data: record } = await db.from("return_requests").select("id,reference,customer_name,customer_email,items,request_type").eq("id", values.return_id).maybeSingle();
   if (!record || record.request_type !== "first_fit") return NextResponse.json({ error: "Exchange record not found." }, { status: 404, headers: noStore });
-  const { data: exchange } = await db.from("first_fit_exchanges").select("requested_size").eq("return_id", record.id).maybeSingle();
+  const { data: exchange } = await db.from("first_fit_exchanges").select("items").eq("return_id", record.id).maybeSingle();
   if (!exchange) return NextResponse.json({ error: "Exchange details are unavailable." }, { status: 404, headers: noStore });
+  const mailRecord = firstFitMailRecord(record.customer_name, record.reference,
+    record.items as ReturnItem[], exchange.items as FirstFitExchangeItem[]);
+  if (!mailRecord) return NextResponse.json({ error: "Exchange item details need review before this step." }, { status: 409, headers: noStore });
   const { error } = await db.rpc("record_first_fit_step", { p_return_id: record.id, p_actor: staff.user.id,
     p_action: values.action, p_note: values.note, p_replacement_reference: values.replacement_reference, p_tracking_url: values.tracking_url });
   if (error) return NextResponse.json({ error: error.message ? fitGuaranteeError(error.message) : "Exchange update failed." }, { status: 409, headers: noStore });
-  const item = (record.items as ReturnItem[])[0];
-  if (item && ["instructions_provided", "record_dispatch"].includes(values.action)) {
-    const mailRecord = { customer_name: record.customer_name, reference: record.reference, product_name: item.product_name, current_size: item.size, requested_size: exchange.requested_size };
+  if (["instructions_provided", "record_dispatch"].includes(values.action)) {
     const message = values.action === "instructions_provided" ? firstFitApprovedEmail(mailRecord, values.note) : firstFitDispatchedEmail(mailRecord, values.tracking_url);
     try { await queueReturnEmail(`${record.id}:first-fit:${values.action}`, record.id, record.customer_email, message); }
     catch { return NextResponse.json({ ok: true, warning: "The exchange was updated, but its email could not be queued. Contact the customer and check the email log." }, { headers: noStore }); }

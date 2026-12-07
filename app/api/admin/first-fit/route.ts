@@ -8,14 +8,13 @@ const noStore = { "Cache-Control": "private, no-store" };
 const settingsSchema = z.object({
   first_fit_enabled: z.boolean(),
   first_fit_request_window_days: z.number().int().min(1).max(90).nullable(),
-  first_fit_max_items: z.literal(1),
   first_fit_return_postage: z.enum(["pending", "customer", "ignyte"]),
   first_fit_replacement_postage: z.enum(["pending", "customer", "ignyte"]),
 });
 
 export async function GET(request: Request) {
   if (!await verifiedStaff(request)) return NextResponse.json({ error: "Forbidden" }, { status: 403, headers: noStore });
-  const { data, error } = await adminDb().from("return_settings").select("first_fit_enabled,first_fit_request_window_days,first_fit_max_items,first_fit_return_postage,first_fit_replacement_postage").eq("id", true).single();
+  const { data, error } = await adminDb().from("return_settings").select("first_fit_enabled,first_fit_request_window_days,first_fit_return_postage,first_fit_replacement_postage").eq("id", true).single();
   return error ? NextResponse.json({ error: "IGNYTE Fit Guarantee settings are unavailable." }, { status: 503, headers: noStore }) : NextResponse.json({ settings: data, public_enabled: firstFitPublic }, { headers: noStore });
 }
 
