@@ -27,7 +27,7 @@ export async function POST(request: Request) {
   }
   const session = event.data.object as Stripe.Checkout.Session;
   const orderId = session.metadata?.order_id;
-  if (!orderId) return NextResponse.json({ error: "Missing order reference" }, { status: 400 });
+  if (!orderId) return NextResponse.json({ received: true });
   const db = adminDb();
   const { data: order, error } = await db.from("orders").select("id,subtotal_cents,discount_cents,shipping_cents,total_cents,status,stock_reserved,stripe_session_id,shipping_details")
     .eq("id", orderId).single();
