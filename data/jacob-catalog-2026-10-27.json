@@ -229,6 +229,11 @@
           "sku": "IGN-LVR-BRA-DRKBRWN-M",
           "size": "M",
           "price_cents": 6000
+        },
+        {
+          "sku": "IGN-LVR-BRA-DRKBRWN-L",
+          "size": "L",
+          "price_cents": 6000
         }
       ]
     },

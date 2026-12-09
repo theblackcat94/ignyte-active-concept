@@ -29,7 +29,7 @@ const checked = (result, context) => {
 };
 
 if (manifest.products.length !== 16 ||
-    manifest.products.reduce((sum, product) => sum + product.variants.length, 0) !== 45) {
+    manifest.products.reduce((sum, product) => sum + product.variants.length, 0) !== 46) {
   throw new Error("Approved catalogue count changed");
 }
 for (const product of manifest.products) {
@@ -50,7 +50,7 @@ for (const product of manifest.products) {
     }
   }
 }
-console.log(`Approved import: ${manifest.products.length} listings, 45 size SKUs, 92 local JPEGs`);
+console.log(`Approved import: ${manifest.products.length} listings, 46 size SKUs, 92 local JPEGs`);
 console.log(`${manifest.products.filter(product => bySlug.has(product.slug)).length} existing listings; ${manifest.products.filter(product => !bySlug.has(product.slug)).length} new listings`);
 for (const product of manifest.products) {
   const current = bySlug.get(product.slug);
