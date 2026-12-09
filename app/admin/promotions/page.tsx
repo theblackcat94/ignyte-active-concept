@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { AdminPageShell, adminHeaders, useAdminToken } from "@/components/admin-page-shell";
 import "./promotions.css";
 
@@ -12,8 +13,9 @@ export default function PromotionsPage() {
   const [selected, setSelected] = useState<Coupon>({ ...blank });
   const [existing, setExisting] = useState(false);
   const [message, setMessage] = useState("");
+  const [loadError, setLoadError] = useState("");
   const [saving, setSaving] = useState(false);
-  useEffect(() => { if (!token) return; void fetch("/api/admin/promotions", { headers: adminHeaders(token) }).then(async response => { if (!response.ok) throw Error("Team access required"); setItems(await response.json()); }).catch(error => setMessage(error.message)); }, [token]);
+  useEffect(() => { if (!token) return; void fetch("/api/admin/promotions", { headers: adminHeaders(token) }).then(async response => { if (!response.ok) throw Error("Team access required"); setItems(await response.json()); setLoadError(""); }).catch(error => setLoadError(error.message)); }, [token]);
   async function save(event: React.FormEvent) {
     event.preventDefault(); if (!token) return;
     setSaving(true); setMessage("");
@@ -29,7 +31,7 @@ export default function PromotionsPage() {
     } catch (error) { setMessage(error instanceof Error ? error.message : "Could not save code."); }
     finally { setSaving(false); }
   }
-  return <AdminPageShell title="Promotions">{!token && <p>Sign in with a team account to manage codes.</p>}{message && <p role="status">{message}</p>}
+  return <AdminPageShell title="Promotions">{!token ? <div className="ops-panel promotion-signin"><h2>Sign in to manage discount codes</h2><p>Sign in with your team account on this device, then return to Promotions.</p><Link className="button button-dark" href="/account">GO TO ACCOUNT ↗</Link></div> : <>{loadError && <p role="alert" className="promotion-message">{loadError}</p>}
     <div className="ops-panel"><h2>Discount codes</h2><p>Create percentage or fixed AUD discounts with an optional minimum spend, redemption limit, start time and expiry. Usage counts include awaiting-payment and paid orders; cancelled orders do not consume a use. A code is checked again when the order is placed.</p>
       <div className="promotion-list">{items.map(item => {
         const used = item.times_used ?? 0;
@@ -48,5 +50,5 @@ export default function PromotionsPage() {
       <label>STARTS (OPTIONAL)<input type="datetime-local" value={selected.starts_at?.slice(0,16) ?? ""} onChange={event => setSelected({ ...selected, starts_at: event.target.value ? new Date(event.target.value).toISOString() : null })} /></label>
       <label>ENDS (OPTIONAL)<input type="datetime-local" value={selected.ends_at?.slice(0,16) ?? ""} onChange={event => setSelected({ ...selected, ends_at: event.target.value ? new Date(event.target.value).toISOString() : null })} /></label>
       <label>ACTIVE<input type="checkbox" checked={selected.active} onChange={event => setSelected({ ...selected, active: event.target.checked })} /></label>
-      <button disabled={!token || saving}>{saving ? "SAVING…" : "SAVE CODE"}</button></form></AdminPageShell>;
+      <div className="promotion-save"><button disabled={saving}>{saving ? "SAVING…" : "SAVE CODE"}</button>{message && <p role="status" className="promotion-message">{message}</p>}</div></form></>}</AdminPageShell>;
 }
