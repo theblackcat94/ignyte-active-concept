@@ -21,10 +21,10 @@ const groups: { title: string; questions: Faq[] }[] = [
     title: "Orders & payment",
     questions: [
       { question: "Can I check out without an account?", answer: "Yes. Submit an Australian delivery address and email at checkout. Guest order details remain accessible from the same browser." },
-      { question: "Is payment taken at checkout?", answer: "No. Checkout currently records an order request. The team will confirm shipping and payment details before fulfilment." },
+      { question: "Is payment taken at checkout?", answer: "Yes. Checkout shows your total, including delivery, before opening secure Stripe payment options. Your order is confirmed only after payment succeeds." },
       { question: "Can I change or cancel my order?", answer: <>Email <a href="mailto:support@ignyteactive.com">support@ignyteactive.com</a> as soon as possible with your order number and the change you’d like to make. The team will confirm what is possible based on your order’s status.</> },
-      { question: "Which payment methods do you accept?", answer: "Online payment is not connected yet. The team will confirm payment options before an order is fulfilled." },
-      { question: "I haven’t received my order confirmation. What should I do?", answer: <>The order details link appears after checkout; guest customers can reopen it in the same browser. Automated confirmation emails are not enabled yet. If you need help finding your order, email <a href="mailto:support@ignyteactive.com">support@ignyteactive.com</a> with the name and email address used at checkout.</> },
+      { question: "Which payment methods do you accept?", answer: "You can pay online through secure Stripe Checkout. The available card and other payment options are shown there and may vary by order or device." },
+      { question: "I haven’t received my order confirmation. What should I do?", answer: <>We email your order confirmation after your payment is confirmed. Check your junk or spam folder first. Signed-in customers can check <Link href="/account/">Your Account</Link>; guest customers can reopen the order link in the same browser. If you still need help, email <a href="mailto:support@ignyteactive.com">support@ignyteactive.com</a> with your order number and the email address used at checkout.</> },
       { question: "Can I see my order?", answer: "Signed-in customers can view order history and details in Your Account. Guest customers can open the order link shown after checkout in the same browser." },
     ],
   },
