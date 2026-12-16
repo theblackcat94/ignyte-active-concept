@@ -80,8 +80,8 @@ if [[ -f "$build_env_file" ]]; then
       META_INSTAGRAM_APP_ID|META_INSTAGRAM_APP_SECRET|INSTAGRAM_OAUTH_REDIRECT_URI)
         # Server-only Meta OAuth settings are copied to the target env file, never exported to the build.
         ;;
-      META_CONVERSIONS_ACCESS_TOKEN)
-        # Server-only Meta Conversions API credential; never exported to browser code.
+      META_CONVERSIONS_ACCESS_TOKEN|META_TEST_EVENT_CODE)
+        # Server-only Meta event settings are copied to the target env file, never exported to browser code.
         ;;
       *) echo "Unexpected build setting name: $name" >&2; exit 1 ;;
     esac

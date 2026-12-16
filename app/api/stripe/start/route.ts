@@ -96,7 +96,9 @@ export async function POST(request: NextRequest) {
       // Keep the verified delivery address with the PaymentIntent without asking for it again.
       customer_email: order.customer_email,
       client_reference_id: order.id,
-      metadata: { order_id: order.id, payment_environment: environment },
+      metadata: { order_id: order.id, payment_environment: environment,
+        meta_user_agent: request.headers.get("user-agent")?.slice(0, 500) ?? "",
+        meta_tracking_opt_out: request.headers.get("dnt") === "1" ? "1" : "0" },
       payment_intent_data: {
         metadata: { order_id: order.id, payment_environment: environment },
         shipping: { name: shippingDetails.name, phone: shippingDetails.phone,

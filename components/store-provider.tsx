@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { categories as conceptCategories, legacyProductSlugs, money, products as conceptProducts, type Product } from "@/lib/catalog";
 import { activeCategories, activeProducts, browserDb, commerceConfigured } from "@/lib/commerce";
 import { track } from "@/lib/analytics-client";
+import { trackMetaEvent } from "@/lib/meta-pixel";
 import { bagRecommendations, matchingBagProducts } from "@/lib/product-merchandising";
 import { qualifiesForFreeShipping } from "@/lib/shipping-policy";
 import { compareProductColours, productColourHex } from "@/lib/product-colors";
@@ -205,6 +206,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setBagOpen(true);
     setLastAdded({ slug, size, id: ++noticeSequence.current });
     track("add_to_bag", `/product/${slug}/`);
+    trackMetaEvent("AddToCart", `/product/${slug}/`, { content_ids: [slug], content_type: "product", value: product.variants?.find(item => item.size === size)?.price ?? product.price, currency: "AUD", num_items: 1 });
     return true;
   };
   const addSetToBag = (braSlug: string, braSize: string, bottomSlug: string, bottomSize: string) => {
@@ -233,6 +235,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setBagOpen(true);
     setLastAdded({ slug: braSlug, size: braSize, second: { slug: bottomSlug, size: bottomSize }, id: ++noticeSequence.current });
     track("add_to_bag", `/product/${braSlug}/`);
+    trackMetaEvent("AddToCart", `/product/${braSlug}/`, { content_ids: [braSlug, bottomSlug], content_type: "product", value: braVariant.price + bottomVariant.price, currency: "AUD", num_items: 2 });
     return true;
   };
   const removeFromBag = (slug: string, size: string) => {

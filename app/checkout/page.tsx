@@ -7,6 +7,7 @@ import { money } from "@/lib/catalog";
 import { browserDb, commerceConfigured } from "@/lib/commerce";
 import { useStore } from "@/components/store-provider";
 import { track } from "@/lib/analytics-client";
+import { trackMetaEvent } from "@/lib/meta-pixel";
 import FreeShippingProgress from "@/components/free-shipping-progress";
 import PurchaseReassurance from "@/components/purchase-reassurance";
 import AddressAutocomplete from "@/components/address-autocomplete";
@@ -20,6 +21,7 @@ const states = ["ACT", "NSW", "NT", "QLD", "SA", "TAS", "VIC", "WA"];
 export default function CheckoutPage() {
   const router = useRouter();
   const { bag, products, clearBag, setBagDiscount } = useStore();
+  const metaCheckoutTracked = useRef(false);
   const [shipping, setShipping] = useState<Shipping>(emptyShipping);
   const [email, setEmail] = useState("");
   const [newsletterOptIn, setNewsletterOptIn] = useState(false);
@@ -82,6 +84,12 @@ export default function CheckoutPage() {
   });
   const valid = lines.length > 0 && lines.every(item => item.variant?.id && item.variant.stock >= item.quantity && item.quantity <= 20);
   const subtotal = lines.reduce((sum, item) => sum + (item.variant?.price ?? item.product?.price ?? 0) * item.quantity, 0);
+
+  useEffect(() => {
+    if (!valid || metaCheckoutTracked.current) return;
+    metaCheckoutTracked.current = true;
+    trackMetaEvent("InitiateCheckout", "/checkout/", { content_ids: lines.map(item => item.slug), content_type: "product", value: subtotal, currency: "AUD", num_items: lines.reduce((sum, item) => sum + item.quantity, 0) });
+  }, [valid, lines, subtotal]);
 
   const subtotalCents = Math.round(subtotal * 100);
   const appliedCoupon = coupon?.subtotalCents === subtotalCents ? coupon : null;
