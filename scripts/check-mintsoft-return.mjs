@@ -2,6 +2,7 @@
 import nextEnv from "@next/env";
 import { createClient } from "@supabase/supabase-js";
 import { inspectedReturnItems } from "../lib/mintsoft-return-inspection.mjs";
+import { mintsoftOrderId as parseMintsoftOrderId } from "../lib/mintsoft-order.mjs";
 
 nextEnv.loadEnvConfig(process.cwd());
 const args = process.argv.slice(2);
@@ -21,12 +22,11 @@ const db = createClient(url, secret, { auth: { persistSession: false, autoRefres
 const { data: order, error: orderError } = await db.from("orders")
   .select("id,status,mintsoft_order_id,eway_environment,stripe_session_id,shipping_details")
   .eq("id", orderId).maybeSingle();
-if (orderError || !order || order.eway_environment !== "sandbox" || !order.stripe_session_id ||
-    order.shipping_details?.test_order !== true || !order.mintsoft_order_id) {
-  throw new Error("Select an exported, marked Stripe sandbox order only");
-}
-if (createExpected && !["paid", "dispatched", "delivered"].includes(order.status))
-  throw new Error("Only an active sandbox order may receive a new expected return");
+if (orderError || !order) throw new Error("Website order not found");
+if (createExpected && (order.eway_environment !== "sandbox" || !order.stripe_session_id ||
+    !order.mintsoft_order_id || !["paid", "dispatched", "delivered"].includes(order.status) ||
+    order.shipping_details?.test_order !== true))
+  throw new Error("Only an active, marked sandbox order may receive a new expected return");
 const { data: originalItems, error: itemsError } = await db.from("order_items")
   .select("sku,quantity").eq("order_id", orderId);
 if (itemsError || !originalItems?.length) throw new Error("Original order items unavailable");
@@ -40,8 +40,10 @@ async function mintsoft(path, method = "GET") {
   if (!response.ok || body?.Success === false) throw new Error(`Mintsoft return API ${method} failed: HTTP ${response.status}`);
   return body;
 }
-const mintsoftOrderId = Number(order.mintsoft_order_id);
+const mintsoftOrderId = parseMintsoftOrderId(await mintsoft(`/api/Order/GetOrderId?OrderNumber=${encodeURIComponent(orderId)}`));
 if (!Number.isSafeInteger(mintsoftOrderId) || mintsoftOrderId < 1) throw new Error("Invalid Mintsoft order ID");
+if (createExpected && Number(order.mintsoft_order_id) !== mintsoftOrderId)
+  throw new Error("Website and Mintsoft order IDs differ");
 const list = await mintsoft("/api/Return/List?ClientId=30&Page=1&PageSize=1000");
 if (!Array.isArray(list)) throw new Error("Unexpected Mintsoft return list");
 let matches = list.filter(row => Number(row.ClientId) === 30 && Number(row.OrderId) === mintsoftOrderId);
