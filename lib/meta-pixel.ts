@@ -33,7 +33,7 @@ export function trackMetaEvent(eventName: BrowsingEvent, path: string, data: Eve
   if (!metaTrackingAllowed()) return;
   const eventId = crypto.randomUUID();
   window.fbq?.("track", eventName, data, { eventID: eventId });
-  void fetch("/api/meta/events", {
+  void fetch("/api/meta/events/", {
     method: "POST", credentials: "same-origin", keepalive: true,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ eventName, eventId, path, data }),
