@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import Script from "next/script";
 import { asset } from "@/lib/asset";
 import { GOOGLE_ANALYTICS_ID } from "@/lib/google-analytics";
+import { META_PIXEL_ID } from "@/lib/meta-pixel";
 import "./globals.css";
 import "./drawer-visibility.css";
 import "./ember.css";
@@ -98,7 +99,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: "try{var a=localStorage.getItem('ignyte-appearance');document.documentElement.dataset.appearance=(a==='dark'||a==='ignyte')?a:'light'}catch(e){document.documentElement.dataset.appearance='light'}" }} />{devPreloader && <script dangerouslySetInnerHTML={{ __html: preloaderScript }} />}<script dangerouslySetInnerHTML={{ __html: `if(navigator.doNotTrack==='1')window['ga-disable-${GOOGLE_ANALYTICS_ID}']=true;window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments)};gtag('js',new Date());gtag('config','${GOOGLE_ANALYTICS_ID}',{send_page_view:false});` }} /></head>
+      <head><script dangerouslySetInnerHTML={{ __html: "try{var a=localStorage.getItem('ignyte-appearance');document.documentElement.dataset.appearance=(a==='dark'||a==='ignyte')?a:'light'}catch(e){document.documentElement.dataset.appearance='light'}" }} />{devPreloader && <script dangerouslySetInnerHTML={{ __html: preloaderScript }} />}<script dangerouslySetInnerHTML={{ __html: `if(navigator.doNotTrack==='1')window['ga-disable-${GOOGLE_ANALYTICS_ID}']=true;window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments)};gtag('js',new Date());gtag('config','${GOOGLE_ANALYTICS_ID}',{send_page_view:false});` }} />{siteHost === "ignyteactive.com" && <script dangerouslySetInnerHTML={{ __html: `if(navigator.doNotTrack!=='1'){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${META_PIXEL_ID}');}` }} />}</head>
       <body className={`${ignyteSans.variable} ${ignyteMono.variable}`}>
         <Script src={`https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ANALYTICS_ID}`} strategy="afterInteractive" />
         <IgnyteFireField />
