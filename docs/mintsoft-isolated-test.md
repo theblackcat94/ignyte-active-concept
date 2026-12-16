@@ -228,6 +228,15 @@ MINTSOFT_COURIER_SERVICE=Standard
 
 Keep this file mode `0600`; do not copy the live Mintsoft key into it.
 
+For a marked, exported sandbox order, `node scripts/check-mintsoft-return.mjs
+--order <website-order-uuid>` reads its existing Mintsoft return and item-level
+inspection results. Add `--create-expected` only for a new active sandbox order
+to register one expected return against its original Mintsoft order. The command
+checks for an existing return before creation and never creates a replacement
+order or updates the website's return decision. `RETURN-ITEM` (reason ID 1)
+means the received quantity passed; `DAMAGED-ITEM - QUARANTINE` (reason ID 2)
+must be held. An unknown reason or excess quantity fails closed.
+
 ## Run one checkout and test export
 
 1. On staging, buy the matching SKU using Stripe's sandbox and a controlled
