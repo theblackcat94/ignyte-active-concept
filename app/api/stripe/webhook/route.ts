@@ -3,6 +3,7 @@ import Stripe from "stripe";
 import { adminDb } from "@/lib/commerce";
 import { queuePaymentConfirmedEmails } from "@/lib/order-email-outbox";
 import { paymentSiteMatchesEnvironment, selectedPaymentEnvironment, selectedPaymentProvider } from "@/lib/payment-provider";
+import { sendMetaConversion } from "@/lib/meta-conversions";
 
 export const runtime = "nodejs";
 
@@ -51,7 +52,7 @@ export async function POST(request: Request) {
     // Older open sessions collected shipping in Stripe; new sessions use the
     // Australian delivery address validated and saved by our checkout.
     const shippingDetails = session.collected_information?.shipping_details;
-    const originalDetails = order.shipping_details as { name?: string; phone?: string; address?: {
+    const originalDetails = order.shipping_details as { name?: string; phone?: string; meta_purchase_sent_at?: string; address?: {
       line1?: string; line2?: string; city?: string; state?: string; postal_code?: string; country?: string;
     } } | null;
     const address = shippingDetails?.address ?? originalDetails?.address;
@@ -103,6 +104,22 @@ export async function POST(request: Request) {
     }
     try { await queuePaymentConfirmedEmails(orderId); }
     catch (emailError) { console.error("Could not queue paid order emails", emailError instanceof Error ? emailError.message : "Unknown error"); }
+    if (environment === "production" && session.metadata?.meta_user_agent && session.metadata.meta_tracking_opt_out !== "1" && !originalDetails?.meta_purchase_sent_at) {
+      try {
+        const metaResult = await sendMetaConversion({ eventName: "Purchase", eventId: orderId,
+          path: "/checkout/stripe-success/", userAgent: session.metadata.meta_user_agent,
+          email: session.customer_details?.email, data: { value: session.amount_total / 100, currency: "AUD", order_id: orderId } });
+        if (metaResult === "sent") {
+          const { error: markerError } = await db.from("orders").update({ shipping_details: {
+            ...verifiedShipping, meta_purchase_sent_at: new Date().toISOString(),
+          } }).eq("id", orderId).eq("status", "paid");
+          if (markerError) throw new Error("Could not record Meta purchase delivery");
+        }
+      } catch (metaError) {
+        console.error("Meta paid order event failed", orderId, metaError instanceof Error ? metaError.message : "Unknown error");
+        return NextResponse.json({ error: "Meta event delivery failed" }, { status: 500 });
+      }
+    }
   } else {
     const { error: releaseError } = await db.rpc("release_order", { p_order_id: orderId });
     if (releaseError) return NextResponse.json({ error: "Stock release failed" }, { status: 500 });
