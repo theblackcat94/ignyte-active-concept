@@ -4,9 +4,10 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useStore } from "@/components/store-provider";
+import { trackMetaPurchase } from "@/lib/meta-pixel";
 import "../checkout.css";
 
-type Result = { orderId: string; orderReference: string; orderStatus: string; paymentStatus: string | null; guest: boolean };
+type Result = { orderId: string; orderReference: string; orderStatus: string; paymentStatus: string | null; totalCents: number | null; guest: boolean };
 
 function StripeSuccessContent() {
   const params = useSearchParams();
@@ -16,13 +17,28 @@ function StripeSuccessContent() {
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     if (!sessionId) return;
-    void fetch(`/api/stripe/session?session_id=${encodeURIComponent(sessionId)}`, { cache: "no-store" })
-      .then(async response => { const data = await response.json(); if (!response.ok) throw new Error(data.error); setResult(data); if (data.paymentStatus === "paid") { sessionStorage.removeItem("ignyte_checkout_request"); clearBag(); } })
-      .catch(() => setFailed(true));
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const check = async (attempt: number) => {
+      try {
+        const response = await fetch(`/api/stripe/session?session_id=${encodeURIComponent(sessionId)}`, { cache: "no-store" });
+        const data: Result = await response.json();
+        if (!response.ok) throw new Error("Payment session unavailable");
+        if (cancelled) return;
+        setResult(data);
+        if (data.paymentStatus === "paid" && data.orderStatus === "paid" && data.totalCents !== null) {
+          sessionStorage.removeItem("ignyte_checkout_request");
+          clearBag();
+          trackMetaPurchase(data.orderId, data.totalCents);
+        } else if (attempt < 15) timer = setTimeout(() => void check(attempt + 1), 2000);
+      } catch { if (!cancelled) setFailed(true); }
+    };
+    void check(0);
+    return () => { cancelled = true; if (timer) clearTimeout(timer); };
   }, [sessionId, clearBag]);
 
   const invalidSession = !sessionId;
-  const paid = result?.paymentStatus === "paid";
+  const paid = result?.paymentStatus === "paid" && result.orderStatus === "paid";
   const orderUrl = result ? result.guest ? `/guest/orders/${result.orderId}` : `/account/orders/${result.orderId}` : "/account";
   return <div className="checkout-page section-wrap checkout-confirmation">
     <span className="eyebrow">CHECKOUT / PAYMENT</span>

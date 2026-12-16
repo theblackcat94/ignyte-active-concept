@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { GOOGLE_ANALYTICS_ID } from "@/lib/google-analytics";
+import { metaPixelAvailable } from "@/lib/meta-pixel";
 
 declare global {
   interface Window {
@@ -14,6 +15,9 @@ export default function AnalyticsTracker() {
   const pathname = usePathname();
   useEffect(() => {
     if (!pathname || navigator.doNotTrack === "1") return;
+    if (metaPixelAvailable() && !/^\/(admin|account|guest|review|unsubscribe)(\/|$)/.test(pathname)) {
+      window.fbq?.("track", "PageView");
+    }
     if (!/^\/(admin|account|checkout|guest|review|unsubscribe)(\/|$)/.test(pathname)) {
       window.gtag?.("event", "page_view", {
         send_to: GOOGLE_ANALYTICS_ID,
