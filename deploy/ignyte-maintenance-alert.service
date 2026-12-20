@@ -1,0 +1,15 @@
+[Unit]
+Description=Check Ignyte Active availability and email maintenance alerts
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=ignyte
+Group=ignyte
+WorkingDirectory=/opt/ignyte/maintenance
+EnvironmentFile=/etc/ignyte/production.env
+EnvironmentFile=/etc/ignyte/maintenance-alert.env
+ExecStart=/opt/ignyte/current/node /opt/ignyte/maintenance/maintenance-alert.mjs
+TimeoutStartSec=75
+NoNewPrivileges=true
