@@ -18,15 +18,18 @@ fi
 
 # The build machine keeps owner-only env files. Only public values are
 # exported to Next.js; the full selected file is streamed to the target over SSH.
-build_env_file="${BUILD_ENV_FILE:-/home/internetremovals/.config/ignyte/build.env}"
-deploy_target="${DEPLOY_SSH_TARGET:-root@172.105.186.242}"
-deploy_remote_prefix="${DEPLOY_REMOTE_PREFIX:-}"
+build_env_file="${BUILD_ENV_FILE:-/home/internetremovals/.config/ignyte/live-domain.env}"
+deploy_target="${DEPLOY_SSH_TARGET:-ubuntu@54.253.19.1}"
+deploy_remote_prefix="${DEPLOY_REMOTE_PREFIX:-sudo}"
 ssh_options=(-o BatchMode=yes -o StrictHostKeyChecking=yes)
-if [[ -n "${DEPLOY_SSH_IDENTITY:-}" ]]; then
-  ssh_options+=(-i "$DEPLOY_SSH_IDENTITY" -o IdentitiesOnly=yes)
-fi
+ssh_identity="${DEPLOY_SSH_IDENTITY:-/home/internetremovals/.ssh/ignyte_lightsail_deploy}"
+ssh_options+=(-i "$ssh_identity" -o IdentitiesOnly=yes)
 if [[ "$deploy_remote_prefix" != "" && "$deploy_remote_prefix" != "sudo" ]]; then
   echo "DEPLOY_REMOTE_PREFIX must be empty or sudo" >&2
+  exit 1
+fi
+if [[ "$deploy_target" != ubuntu@54.253.19.1 || "$deploy_remote_prefix" != sudo ]]; then
+  echo "Only the AWS Lightsail production target is supported" >&2
   exit 1
 fi
 remote_install=(bash -s -- "$expected_sha")
@@ -85,16 +88,15 @@ if [[ -f "$build_env_file" ]]; then
   done < "$build_env_file"
   unset line name value
 fi
-if [[ "$deploy_target" == root@172.105.186.242 ]] &&
-   { [[ -z "${BUILD_ENV_FILE:-}" ]] ||
-     [[ "${NEXT_PUBLIC_SITE_URL:-}" != https://ignyteactive.com ]] ||
+if [[ "$deploy_target" == ubuntu@54.253.19.1 ]] &&
+   { [[ "${NEXT_PUBLIC_SITE_URL:-}" != https://ignyteactive.com ]] ||
      [[ "$selected_payment_provider" != stripe ]] ||
      [[ "$has_live_stripe_key" != true ]] ||
      [[ "$has_stripe_webhook_secret" != true ]]; }; then
-  echo "Production requires an explicit live-domain env with the real site URL and live Stripe settings" >&2
+  echo "AWS production requires the real site URL and live Stripe settings" >&2
   exit 1
 fi
-export NEXT_PUBLIC_SITE_URL="${NEXT_PUBLIC_SITE_URL:-https://ignyte.theblackcat94.com}"
+export NEXT_PUBLIC_SITE_URL="${NEXT_PUBLIC_SITE_URL:-https://ignyteactive.com}"
 if [[ -f "$build_env_file" ]] &&
    { [[ -z "${NEXT_PUBLIC_SUPABASE_URL:-}" ]] ||
      [[ -z "${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:-}" ]] ||
@@ -103,7 +105,7 @@ if [[ -f "$build_env_file" ]] &&
   exit 1
 fi
 
-# Ignyte carries its own Node binary to the Linode. Keep it on a version
+# Ignyte carries its own Node binary to AWS. Keep it on a version
 # supported by the Supabase SDK without changing the build machine's Node.
 ignyte_node_dir=/home/internetremovals/.local/opt/node-v22.23.4-linux-x64/bin
 if [[ ! -x "$ignyte_node_dir/node" ]]; then

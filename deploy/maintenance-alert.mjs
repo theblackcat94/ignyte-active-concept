@@ -2,8 +2,8 @@
 import { createHash, createHmac } from "node:crypto";
 import { readFile, writeFile, rename } from "node:fs/promises";
 
-const stateFile = "/var/lib/ignyte/maintenance-alert-state.json";
-const probeUrl = "https://ignyteactive.com/";
+const stateFile = process.env.IGNYTE_MAINTENANCE_STATE_FILE ?? "/var/lib/ignyte/maintenance-alert-state.json";
+const probeUrl = process.env.IGNYTE_MAINTENANCE_PROBE_URL ?? "https://ignyteactive.com/";
 const recipients = (process.env.IGNYTE_MAINTENANCE_ALERT_EMAILS ?? "").split(",").map(v => v.trim()).filter(Boolean);
 if (recipients.length !== 3 || recipients.some(v => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)))
   throw new Error("Configure exactly three maintenance alert recipients");
@@ -11,6 +11,10 @@ if (recipients.length !== 3 || recipients.some(v => !/^[^\s@]+@[^\s@]+\.[^\s@]+$
 const hash = value => createHash("sha256").update(value).digest("hex");
 const hmac = (key, value) => createHmac("sha256", key).update(value).digest();
 async function send(to, subject, text) {
+  if (process.env.IGNYTE_MAINTENANCE_DRY_RUN === "true") {
+    console.info(`Dry-run maintenance email: ${subject} to ${to}`);
+    return;
+  }
   const { SES_AWS_ACCESS_KEY_ID: accessKey, SES_AWS_SECRET_ACCESS_KEY: secretKey,
     SES_AWS_REGION: region, SES_FROM_EMAIL: from, SES_AWS_SESSION_TOKEN: sessionToken } = process.env;
   if (!accessKey || !secretKey || !region || !from) throw new Error("SES is not configured");
@@ -54,7 +58,7 @@ try {
 } catch (error) { if (error?.code !== "ENOENT") throw error; }
 let status = "unreachable";
 try {
-  const response = await fetch(probeUrl, { cache: "no-store", signal: AbortSignal.timeout(8000) });
+  const response = await fetch(probeUrl, { cache: "no-store", headers: { "User-Agent": "IgnyteIndependentHealth/1.0" }, signal: AbortSignal.timeout(8000) });
   status = String(response.status);
 } catch { /* Network or DNS failure also counts as unavailable. */ }
 const healthy = status === "200";

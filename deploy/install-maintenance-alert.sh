@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
-# Run as root on production after staging these files in /tmp/ignyte-alert-install.
+# Run as root on the independent fallback server after staging the files.
 set -euo pipefail
-source_dir=/tmp/ignyte-alert-install
+source_dir="${IGNYTE_ALERT_SOURCE_DIR:-/tmp/ignyte-alert-install}"
 test "$(id -u)" -eq 0
 test -f /etc/ignyte/maintenance-alert.env
-test -f /etc/ignyte/production.env
-test -x /opt/ignyte/current/node
+test -x /usr/bin/node
 for name in maintenance-alert.mjs ignyte-maintenance-alert.service ignyte-maintenance-alert.timer; do
   test -f "$source_dir/$name"
 done
