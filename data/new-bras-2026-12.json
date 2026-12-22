@@ -1,0 +1,529 @@
+{
+  "source": "Live planner + Mintsoft client 51 + owner supplied photo ZIP; Aero/Trinity A$80 and copy approved by Zach in chat",
+  "products": [
+    {
+      "slug": "aero-sports-bra-black",
+      "name": "Aero Sports Bra",
+      "category": "sports-bras",
+      "color": "Black",
+      "description": "Aero pairs a scoop neckline with an open back and an adjustable back clasp for a clean finish.",
+      "image_path": "/images/new-bras-2026-12/aero-black/aero-sports-bra-black-main-01.jpg",
+      "gallery": [
+        {
+          "image": "/images/new-bras-2026-12/aero-black/aero-sports-bra-black-gallery-02.jpg",
+          "alt": "Aero Sports Bra in Black, additional view"
+        },
+        {
+          "image": "/images/new-bras-2026-12/aero-black/aero-sports-bra-black-gallery-03.jpg",
+          "alt": "Aero Sports Bra in Black, additional view"
+        },
+        {
+          "image": "/images/new-bras-2026-12/aero-black/aero-sports-bra-black-gallery-04.jpg",
+          "alt": "Aero Sports Bra in Black, additional view"
+        },
+        {
+          "image": "/images/new-bras-2026-12/aero-black/aero-sports-bra-black-gallery-05.jpg",
+          "alt": "Aero Sports Bra in Black, additional view"
+        },
+        {
+          "image": "/images/new-bras-2026-12/aero-black/aero-sports-bra-black-gallery-06.jpg",
+          "alt": "Aero Sports Bra in Black, additional view"
+        },
+        {
+          "image": "/images/new-bras-2026-12/aero-black/aero-sports-bra-black-gallery-07.jpg",
+          "alt": "Aero Sports Bra in Black, additional view"
+        }
+      ],
+      "pdp_content": {
+        "features": [
+          "Scoop neckline",
+          "Open back",
+          "Adjustable back clasp"
+        ],
+        "activities": [],
+        "fit": "True to size",
+        "fabric": "78% polyester, 22% spandex",
+        "oeko_certified": false,
+        "care_approved": false,
+        "show_model_details": false
+      },
+      "variants": [
+        {
+          "sku": "ING-AERO-BRA-BLK-S",
+          "size": "S",
+          "price_cents": 8000,
+          "mintsoft_stock_snapshot": 43
+        },
+        {
+          "sku": "ING-AERO-BRA-BLK-M",
+          "size": "M",
+          "price_cents": 8000,
+          "mintsoft_stock_snapshot": 40
+        },
+        {
+          "sku": "ING-AERO-BRA-BLK-L",
+          "size": "L",
+          "price_cents": 8000,
+          "mintsoft_stock_snapshot": 22
+        }
+      ]
+    },
+    {
+      "slug": "aero-sports-bra-blue",
+      "name": "Aero Sports Bra",
+      "category": "sports-bras",
+      "color": "Blue",
+      "description": "Aero pairs a scoop neckline with an open back and an adjustable back clasp for a clean finish.",
+      "image_path": "/images/new-bras-2026-12/aero-blue/aero-sports-bra-blue-main-01.jpg",
+      "gallery": [
+        {
+          "image": "/images/new-bras-2026-12/aero-blue/aero-sports-bra-blue-gallery-02.jpg",
+          "alt": "Aero Sports Bra in Blue, additional view"
+        },
+        {
+          "image": "/images/new-bras-2026-12/aero-blue/aero-sports-bra-blue-gallery-03.jpg",
+          "alt": "Aero Sports Bra in Blue, additional view"
+        },
+        {
+          "image": "/images/new-bras-2026-12/aero-blue/aero-sports-bra-blue-gallery-04.jpg",
+          "alt": "Aero Sports Bra in Blue, additional view"
+        },
+        {
+          "image": "/images/new-bras-2026-12/aero-blue/aero-sports-bra-blue-gallery-05.jpg",
+          "alt": "Aero Sports Bra in Blue, additional view"
+        },
+        {
+          "image": "/images/new-bras-2026-12/aero-blue/aero-sports-bra-blue-gallery-06.jpg",
+          "alt": "Aero Sports Bra in Blue, additional view"
+        }
+      ],
+      "pdp_content": {
+        "features": [
+          "Scoop neckline",
+          "Open back",
+          "Adjustable back clasp"
+        ],
+        "activities": [],
+        "fit": "True to size",
+        "fabric": "78% polyester, 22% spandex",
+        "oeko_certified": false,
+        "care_approved": false,
+        "show_model_details": false
+      },
+      "variants": [
+        {
+          "sku": "ING-AERO-BRA-BLU-S",
+          "size": "S",
+          "price_cents": 8000,
+          "mintsoft_stock_snapshot": 38
+        },
+        {
+          "sku": "ING-AERO-BRA-BLU-M",
+          "size": "M",
+          "price_cents": 8000,
+          "mintsoft_stock_snapshot": 40
+        },
+        {
+          "sku": "ING-AERO-BRA-BLU-L",
+          "size": "L",
+          "price_cents": 8000,
+          "mintsoft_stock_snapshot": 21
+        }
+      ]
+    },
+    {
+      "slug": "aero-sports-bra-merlot",
+      "name": "Aero Sports Bra",
+      "category": "sports-bras",
+      "color": "Merlot",
+      "description": "Aero pairs a scoop neckline with an open back and an adjustable back clasp for a clean finish.",
+      "image_path": "/images/new-bras-2026-12/aero-merlot/aero-sports-bra-merlot-main-01.jpg",
+      "gallery": [
+        {
+          "image": "/images/new-bras-2026-12/aero-merlot/aero-sports-bra-merlot-gallery-02.jpg",
+          "alt": "Aero Sports Bra in Merlot, additional view"
+        },
+        {
+          "image": "/images/new-bras-2026-12/aero-merlot/aero-sports-bra-merlot-gallery-03.jpg",
+          "alt": "Aero Sports Bra in Merlot, additional view"
+        },
+        {
+          "image": "/images/new-bras-2026-12/aero-merlot/aero-sports-bra-merlot-gallery-04.jpg",
+          "alt": "Aero Sports Bra in Merlot, additional view"
+        },
+        {
+          "image": "/images/new-bras-2026-12/aero-merlot/aero-sports-bra-merlot-gallery-05.jpg",
+          "alt": "Aero Sports Bra in Merlot, additional view"
+        },
+        {
+          "image": "/images/new-bras-2026-12/aero-merlot/aero-sports-bra-merlot-gallery-06.jpg",
+          "alt": "Aero Sports Bra in Merlot, additional view"
+        },
+        {
+          "image": "/images/new-bras-2026-12/aero-merlot/aero-sports-bra-merlot-gallery-07.jpg",
+          "alt": "Aero Sports Bra in Merlot, additional view"
+        }
+      ],
+      "pdp_content": {
+        "features": [
+          "Scoop neckline",
+          "Open back",
+          "Adjustable back clasp"
+        ],
+        "activities": [],
+        "fit": "True to size",
+        "fabric": "78% polyester, 22% spandex",
+        "oeko_certified": false,
+        "care_approved": false,
+        "show_model_details": false
+      },
+      "variants": [
+        {
+          "sku": "ING-AERO-BRA-MER-S",
+          "size": "S",
+          "price_cents": 8000,
+          "mintsoft_stock_snapshot": 37
+        },
+        {
+          "sku": "ING-AERO-BRA-MER-M",
+          "size": "M",
+          "price_cents": 8000,
+          "mintsoft_stock_snapshot": 42
+        },
+        {
+          "sku": "ING-AERO-BRA-MER-L",
+          "size": "L",
+          "price_cents": 8000,
+          "mintsoft_stock_snapshot": 22
+        }
+      ]
+    },
+    {
+      "slug": "fuse-sports-bra-black",
+      "name": "Fuse Sports Bra",
+      "category": "sports-bras",
+      "color": "Black",
+      "description": "Expression from every angle. Fuse pairs layered crossed straps with an open-back design, bringing distinctive detail to your training outfit. Wear it on its own or let the strap design show beneath an open-back top.",
+      "image_path": "/images/new-bras-2026-12/fuse-black/fuse-sports-bra-black-main-01.jpg",
+      "gallery": [
+        {
+          "image": "/images/new-bras-2026-12/fuse-black/fuse-sports-bra-black-gallery-02.jpg",
+          "alt": "Fuse Sports Bra in Black, additional view"
+        },
+        {
+          "image": "/images/new-bras-2026-12/fuse-black/fuse-sports-bra-black-gallery-03.jpg",
+          "alt": "Fuse Sports Bra in Black, additional view"
+        },
+        {
+          "image": "/images/new-bras-2026-12/fuse-black/fuse-sports-bra-black-gallery-04.jpg",
+          "alt": "Fuse Sports Bra in Black, additional view"
+        },
+        {
+          "image": "/images/new-bras-2026-12/fuse-black/fuse-sports-bra-black-gallery-05.jpg",
+          "alt": "Fuse Sports Bra in Black, additional view"
+        },
+        {
+          "image": "/images/new-bras-2026-12/fuse-black/fuse-sports-bra-black-gallery-06.jpg",
+          "alt": "Fuse Sports Bra in Black, additional view"
+        },
+        {
+          "image": "/images/new-bras-2026-12/fuse-black/fuse-sports-bra-black-gallery-07.jpg",
+          "alt": "Fuse Sports Bra in Black, additional view"
+        }
+      ],
+      "pdp_content": {
+        "features": [
+          "Crossed back straps",
+          "Open-back design",
+          "Wide underband"
+        ],
+        "activities": [],
+        "fit": "True to size",
+        "fabric": "78% polyester, 22% spandex",
+        "oeko_certified": false,
+        "care_approved": false,
+        "show_model_details": false
+      },
+      "variants": [
+        {
+          "sku": "ING-FUSE-BRA-BLK-S",
+          "size": "S",
+          "price_cents": 8000,
+          "mintsoft_stock_snapshot": 31
+        },
+        {
+          "sku": "ING-FUSE-BRA-BLK-M",
+          "size": "M",
+          "price_cents": 8000,
+          "mintsoft_stock_snapshot": 41
+        },
+        {
+          "sku": "ING-FUSE-BRA-BLK-L",
+          "size": "L",
+          "price_cents": 8000,
+          "mintsoft_stock_snapshot": 44
+        }
+      ]
+    },
+    {
+      "slug": "fuse-sports-bra-blue",
+      "name": "Fuse Sports Bra",
+      "category": "sports-bras",
+      "color": "Blue",
+      "description": "Expression from every angle. Fuse pairs layered crossed straps with an open-back design, bringing distinctive detail to your training outfit. Wear it on its own or let the strap design show beneath an open-back top.",
+      "image_path": "/images/new-bras-2026-12/fuse-blue/fuse-sports-bra-blue-main-01.jpg",
+      "gallery": [
+        {
+          "image": "/images/new-bras-2026-12/fuse-blue/fuse-sports-bra-blue-gallery-02.jpg",
+          "alt": "Fuse Sports Bra in Blue, additional view"
+        },
+        {
+          "image": "/images/new-bras-2026-12/fuse-blue/fuse-sports-bra-blue-gallery-03.jpg",
+          "alt": "Fuse Sports Bra in Blue, additional view"
+        },
+        {
+          "image": "/images/new-bras-2026-12/fuse-blue/fuse-sports-bra-blue-gallery-04.jpg",
+          "alt": "Fuse Sports Bra in Blue, additional view"
+        },
+        {
+          "image": "/images/new-bras-2026-12/fuse-blue/fuse-sports-bra-blue-gallery-05.jpg",
+          "alt": "Fuse Sports Bra in Blue, additional view"
+        },
+        {
+          "image": "/images/new-bras-2026-12/fuse-blue/fuse-sports-bra-blue-gallery-06.jpg",
+          "alt": "Fuse Sports Bra in Blue, additional view"
+        },
+        {
+          "image": "/images/new-bras-2026-12/fuse-blue/fuse-sports-bra-blue-gallery-07.jpg",
+          "alt": "Fuse Sports Bra in Blue, additional view"
+        }
+      ],
+      "pdp_content": {
+        "features": [
+          "Crossed back straps",
+          "Open-back design",
+          "Wide underband"
+        ],
+        "activities": [],
+        "fit": "True to size",
+        "fabric": "78% polyester, 22% spandex",
+        "oeko_certified": false,
+        "care_approved": false,
+        "show_model_details": false
+      },
+      "variants": [
+        {
+          "sku": "ING-FUSE-BRA-BLU-S",
+          "size": "S",
+          "price_cents": 8000,
+          "mintsoft_stock_snapshot": 38
+        },
+        {
+          "sku": "ING-FUSE-BRA-BLU-M",
+          "size": "M",
+          "price_cents": 8000,
+          "mintsoft_stock_snapshot": 39
+        },
+        {
+          "sku": "ING-FUSE-BRA-BLU-L",
+          "size": "L",
+          "price_cents": 8000,
+          "mintsoft_stock_snapshot": 41
+        }
+      ]
+    },
+    {
+      "slug": "trinity-sports-bra-black",
+      "name": "Trinity Sports Bra",
+      "category": "sports-bras",
+      "color": "Black",
+      "description": "A simple front. A distinctive finish. Trinity pairs a scoop neckline with split front straps, adding detail without overwhelming your look. Make it your own with the rest of your training kit.",
+      "image_path": "/images/new-bras-2026-12/trinity-black/trinity-sports-bra-black-main-01.jpg",
+      "gallery": [
+        {
+          "image": "/images/new-bras-2026-12/trinity-black/trinity-sports-bra-black-gallery-02.jpg",
+          "alt": "Trinity Sports Bra in Black, additional view"
+        },
+        {
+          "image": "/images/new-bras-2026-12/trinity-black/trinity-sports-bra-black-gallery-03.jpg",
+          "alt": "Trinity Sports Bra in Black, additional view"
+        },
+        {
+          "image": "/images/new-bras-2026-12/trinity-black/trinity-sports-bra-black-gallery-04.jpg",
+          "alt": "Trinity Sports Bra in Black, additional view"
+        },
+        {
+          "image": "/images/new-bras-2026-12/trinity-black/trinity-sports-bra-black-gallery-05.jpg",
+          "alt": "Trinity Sports Bra in Black, additional view"
+        },
+        {
+          "image": "/images/new-bras-2026-12/trinity-black/trinity-sports-bra-black-gallery-06.jpg",
+          "alt": "Trinity Sports Bra in Black, additional view"
+        }
+      ],
+      "pdp_content": {
+        "features": [
+          "Scoop neckline",
+          "Split front straps",
+          "Racerback design"
+        ],
+        "activities": [],
+        "fit": "True to size",
+        "fabric": "78% polyester, 22% spandex",
+        "oeko_certified": false,
+        "care_approved": false,
+        "show_model_details": false
+      },
+      "variants": [
+        {
+          "sku": "ING-TRNY-BRA-BLK-S",
+          "size": "S",
+          "price_cents": 8000,
+          "mintsoft_stock_snapshot": 38
+        },
+        {
+          "sku": "ING-TRNY-BRA-BLK-M",
+          "size": "M",
+          "price_cents": 8000,
+          "mintsoft_stock_snapshot": 41
+        },
+        {
+          "sku": "ING-TRNY-BRA-BLK-L",
+          "size": "L",
+          "price_cents": 8000,
+          "mintsoft_stock_snapshot": 22
+        }
+      ]
+    },
+    {
+      "slug": "trinity-sports-bra-blue",
+      "name": "Trinity Sports Bra",
+      "category": "sports-bras",
+      "color": "Blue",
+      "description": "A simple front. A distinctive finish. Trinity pairs a scoop neckline with split front straps, adding detail without overwhelming your look. Make it your own with the rest of your training kit.",
+      "image_path": "/images/new-bras-2026-12/trinity-blue/trinity-sports-bra-blue-main-01.jpg",
+      "gallery": [
+        {
+          "image": "/images/new-bras-2026-12/trinity-blue/trinity-sports-bra-blue-gallery-02.jpg",
+          "alt": "Trinity Sports Bra in Blue, additional view"
+        },
+        {
+          "image": "/images/new-bras-2026-12/trinity-blue/trinity-sports-bra-blue-gallery-03.jpg",
+          "alt": "Trinity Sports Bra in Blue, additional view"
+        },
+        {
+          "image": "/images/new-bras-2026-12/trinity-blue/trinity-sports-bra-blue-gallery-04.jpg",
+          "alt": "Trinity Sports Bra in Blue, additional view"
+        },
+        {
+          "image": "/images/new-bras-2026-12/trinity-blue/trinity-sports-bra-blue-gallery-05.jpg",
+          "alt": "Trinity Sports Bra in Blue, additional view"
+        },
+        {
+          "image": "/images/new-bras-2026-12/trinity-blue/trinity-sports-bra-blue-gallery-06.jpg",
+          "alt": "Trinity Sports Bra in Blue, additional view"
+        }
+      ],
+      "pdp_content": {
+        "features": [
+          "Scoop neckline",
+          "Split front straps",
+          "Racerback design"
+        ],
+        "activities": [],
+        "fit": "True to size",
+        "fabric": "78% polyester, 22% spandex",
+        "oeko_certified": false,
+        "care_approved": false,
+        "show_model_details": false
+      },
+      "variants": [
+        {
+          "sku": "ING-TRNY-BRA-BLU-S",
+          "size": "S",
+          "price_cents": 8000,
+          "mintsoft_stock_snapshot": 19
+        },
+        {
+          "sku": "ING-TRNY-BRA-BLU-M",
+          "size": "M",
+          "price_cents": 8000,
+          "mintsoft_stock_snapshot": 40
+        },
+        {
+          "sku": "ING-TRNY-BRA-BLU-L",
+          "size": "L",
+          "price_cents": 8000,
+          "mintsoft_stock_snapshot": 12
+        }
+      ]
+    },
+    {
+      "slug": "trinity-sports-bra-merlot",
+      "name": "Trinity Sports Bra",
+      "category": "sports-bras",
+      "color": "Merlot",
+      "description": "A simple front. A distinctive finish. Trinity pairs a scoop neckline with split front straps, adding detail without overwhelming your look. Make it your own with the rest of your training kit.",
+      "image_path": "/images/new-bras-2026-12/trinity-merlot/trinity-sports-bra-merlot-main-01.jpg",
+      "gallery": [
+        {
+          "image": "/images/new-bras-2026-12/trinity-merlot/trinity-sports-bra-merlot-gallery-02.jpg",
+          "alt": "Trinity Sports Bra in Merlot, additional view"
+        },
+        {
+          "image": "/images/new-bras-2026-12/trinity-merlot/trinity-sports-bra-merlot-gallery-03.jpg",
+          "alt": "Trinity Sports Bra in Merlot, additional view"
+        },
+        {
+          "image": "/images/new-bras-2026-12/trinity-merlot/trinity-sports-bra-merlot-gallery-04.jpg",
+          "alt": "Trinity Sports Bra in Merlot, additional view"
+        },
+        {
+          "image": "/images/new-bras-2026-12/trinity-merlot/trinity-sports-bra-merlot-gallery-05.jpg",
+          "alt": "Trinity Sports Bra in Merlot, additional view"
+        },
+        {
+          "image": "/images/new-bras-2026-12/trinity-merlot/trinity-sports-bra-merlot-gallery-06.jpg",
+          "alt": "Trinity Sports Bra in Merlot, additional view"
+        },
+        {
+          "image": "/images/new-bras-2026-12/trinity-merlot/trinity-sports-bra-merlot-gallery-07.jpg",
+          "alt": "Trinity Sports Bra in Merlot, additional view"
+        }
+      ],
+      "pdp_content": {
+        "features": [
+          "Scoop neckline",
+          "Split front straps",
+          "Racerback design"
+        ],
+        "activities": [],
+        "fit": "True to size",
+        "fabric": "78% polyester, 22% spandex",
+        "oeko_certified": false,
+        "care_approved": false,
+        "show_model_details": false
+      },
+      "variants": [
+        {
+          "sku": "ING-TRNY-BRA-MER-S",
+          "size": "S",
+          "price_cents": 8000,
+          "mintsoft_stock_snapshot": 42
+        },
+        {
+          "sku": "ING-TRNY-BRA-MER-M",
+          "size": "M",
+          "price_cents": 8000,
+          "mintsoft_stock_snapshot": 42
+        },
+        {
+          "sku": "ING-TRNY-BRA-MER-L",
+          "size": "L",
+          "price_cents": 8000,
+          "mintsoft_stock_snapshot": 20
+        }
+      ]
+    }
+  ]
+}
