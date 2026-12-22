@@ -9,15 +9,20 @@ import { parseMintsoftStockLevels } from "../lib/mintsoft-stock.mjs";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const manifest = JSON.parse(readFileSync(resolve(root, "data/new-bras-2026-12.json"), "utf8"));
 const args = process.argv.slice(2);
-const apply = args.includes("--apply");
-const envAt = args.indexOf("--env-file");
-if (args.some((arg, index) => arg !== "--apply" && arg !== "--env-file" &&
-    !(envAt !== -1 && index === envAt + 1))) {
-  throw new Error("Usage: node scripts/import-new-bras.mjs [--env-file path] [--apply]");
+let apply = false;
+const envFiles = [];
+for (let index = 0; index < args.length; index++) {
+  if (args[index] === "--apply") {
+    apply = true;
+  } else if (args[index] === "--env-file") {
+    const path = args[++index];
+    if (!path || path.startsWith("--")) throw new Error("Pass a path after --env-file");
+    envFiles.push(path);
+  } else {
+    throw new Error("Usage: node scripts/import-new-bras.mjs [--env-file path ...] [--apply]");
+  }
 }
-if (envAt !== -1) {
-  const path = args[envAt + 1];
-  if (!path) throw new Error("Pass a path after --env-file");
+for (const path of envFiles) {
   for (const line of readFileSync(path, "utf8").split(/\r?\n/)) {
     if (!line || line.startsWith("#")) continue;
     const at = line.indexOf("=");
@@ -52,8 +57,10 @@ const apiKey = process.env.MINTSOFT_API_KEY;
 const clientId = Number(process.env.MINTSOFT_CLIENT_ID);
 const warehouseId = Number(process.env.MINTSOFT_WAREHOUSE_ID);
 if (!url || !secret || !apiKey) {
-  if (apply) throw new Error("Supabase and Mintsoft credentials are required to apply drafts");
-  console.log("Offline dry run only. Supply the owner-only environment file for a live preflight.");
+  const missing = [!url && "NEXT_PUBLIC_SUPABASE_URL", !secret && "SUPABASE_SECRET_KEY",
+    !apiKey && "MINTSOFT_API_KEY"].filter(Boolean).join(", ");
+  if (apply) throw new Error(`Missing required environment variables: ${missing}`);
+  console.log(`Offline dry run only. Missing environment variable names: ${missing}`);
   process.exit(0);
 }
 if (clientId !== 51 || warehouseId !== 5) {
