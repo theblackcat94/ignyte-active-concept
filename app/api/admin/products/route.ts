@@ -14,7 +14,10 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   if (!await verifiedStaff(request)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const parsed = productInput.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    return NextResponse.json({ error: `${issue.path.join(".") || "Product"}: ${issue.message}` }, { status: 400 });
+  }
   const { variants, pdp_content, ...product } = parsed.data;
   if (product.status === "active" && !variants.some(variant => variant.active && variant.price_cents > 0)) {
     return NextResponse.json({ error: "An active product needs an active, priced variant." }, { status: 400 });

@@ -95,9 +95,19 @@ export default function AdminPage() {
     if (!token || !selected) return;
     setBusy(true); setMessage("");
     const { id, variants, ...product } = selected;
+    const original = id ? products.find(item => item.id === id) : null;
+    if (id && !original) {
+      setBusy(false); setMessage("Product data has changed. Reload the page before saving."); return;
+    }
+    const changedVariantIds = variants.filter(variant => {
+      if (!variant.id) return false;
+      const before = original?.product_variants.find(item => item.id === variant.id);
+      return !before || (["sku", "size", "price_cents", "sale_price_cents", "stock_on_hand", "active"] as const)
+        .some(field => variant[field] !== before[field]);
+    }).map(variant => variant.id);
     const response = await fetch(id ? `/api/admin/products/${id}` : "/api/admin/products", {
       method: id ? "PUT" : "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ ...product, variants: variants.map(({ id: variantId, sku, size, price_cents, sale_price_cents, stock_on_hand, stock_revision, active }) =>
+      body: JSON.stringify({ ...product, changed_variant_ids: changedVariantIds, variants: variants.map(({ id: variantId, sku, size, price_cents, sale_price_cents, stock_on_hand, stock_revision, active }) =>
         ({ id: variantId, sku, size, price_cents, sale_price_cents, stock_on_hand, stock_revision, active })) }),
     });
     const result = await response.json();
